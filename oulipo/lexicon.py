@@ -1,7 +1,8 @@
 """French and English word lists, used to reject invented words, misspellings and the wrong language.
 
 The lists are the most frequent words of `wordfreq` (data under CC BY-SA 4.0, https://github.com/rspeer/wordfreq),
-lowercased, NFC, split on apostrophes and hyphens, Latin letters only. ``scripts`` in the README rebuild them.
+lowercased, NFC, split on apostrophes and hyphens, Latin letters only. ``python -m oulipo.build_lexicon`` rebuilds
+them.
 """
 
 from functools import cache

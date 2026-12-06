@@ -67,7 +67,9 @@ class Acrostic:
         length_factor = min(len(initials), len(target)) / max(len(initials), len(target), 1)
         stubs = sum(len(words(line)) < MIN_LINE_WORDS for line in text_lines)
         score = matched / len(target) * length_factor * (1 - stubs / max(len(text_lines), 1))
-        detail = f"initials {initials.upper() or '∅'} for {target.upper()}" + (f", {stubs} stub lines" if stubs else "")
+        detail = f"initials {initials.upper() or '∅'} for {target.upper()}" + (
+            f", {stubs} stub lines" if stubs else ""
+        )
         return Check(initials == target and not stubs, score, detail)
 
 

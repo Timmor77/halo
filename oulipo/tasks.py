@@ -317,7 +317,9 @@ def build_tasks(
         raise ValueError(f"unknown split {split!r}; expected one of {SPLITS}")
     # The default draw keeps its seed string, so earlier runs regenerate the same tasks.
     filtered = langs != ("fr", "en") or combos
-    rng = random.Random(f"{split}:{seed}:{','.join(langs)}:{','.join(combos or ())}" if filtered else f"{split}:{seed}")
+    rng = random.Random(
+        f"{split}:{seed}:{','.join(langs)}:{','.join(combos or ())}" if filtered else f"{split}:{seed}"
+    )
     combos = [tuple(c.split("+")) for c in combos] if combos else (TRAIN_COMBOS if split == "train" else EVAL_COMBOS)
     tasks = []
     for index in range(n):
