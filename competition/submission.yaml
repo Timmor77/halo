@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -34,7 +34,7 @@ partner_tracks: []
 title: "Oulipo-bot: a small model that writes under exact Oulipo constraints (lipogram, acrostic, tautogram, word count), in French and English"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A new oulipo/ package, with no change to halo/, post-trains Ministral 3 3B with Halo to write short French and English texts under exact constraints: lipogram, acrostic, tautogram and word count, alone or combined. Code checks every constraint, plus guards on script, language, known words and repetition, so there is no judge model. The base model writes its own SFT data under constrained decoding (token masks, forced line initials), and the checker keeps only passing texts. Halo then trains a LoRA SFT (7,067 conversations) and an offline GRPO stage on 1,200 groups of 8 rollouts with a dense reward. Eval tasks use held-out topics and acrostic words, and three-constraint sets never trained on."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -68,18 +68,23 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "strict pass rate on fresh Oulipo eval tasks (every constraint and every guard hold)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "% of tasks"
+  baseline: 6.4    # headline number WITHOUT your change (base commit, or the base model)
+  value: 20.1       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "python -m oulipo.eval (transformers backend): 400 eval tasks per seed, seeds 0 1 2, one sample per task, temperature 0.7, top-p 0.95, at most 400 new tokens, batch 32; std over seeds: base 1.0, trained 0.7; measured on RTX 5000 Ada"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:          # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "1 constraint", baseline: 16.0, value: 41.2}
+    - {label: "2 constraints", baseline: 0.0, value: 8.7}
+    - {label: "3 constraints (never trained on)", baseline: 0.0, value: 0.4}
+    - {label: "French", baseline: 5.8, value: 20.0}
+    - {label: "English", baseline: 7.0, value: 20.2}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +109,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "oulipo/configs/sft-ministral3-3b-lora.yaml, then oulipo/configs/grpo-offline-ministral3-3b-lora.yaml"            # path of the Halo config you trained with
+  command: "halo launch sft oulipo/configs/sft-ministral3-3b-lora.yaml -n 1, then halo launch grpo/offline oulipo/configs/grpo-offline-ministral3-3b-lora.yaml -n 1 on the merged SFT model (both on one H100 through oulipo/modal_train.py)"           # the training command you ran. Its seed goes in result.seed.
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  dataset_code: "oulipo/ (tasks.py, sample_vllm.py, build_sft.py, build_grpo.py)"      # path of the code that generated it
+  generated_with: ["vLLM on our own GPUs: mistralai/Ministral-3-3B-Instruct-2512-BF16", "vLLM on our own GPUs: our SFT stage of it (merged LoRA)"]    # models that generated the data, each as "<service>: <model>"
+  eval_command: "python -m oulipo.eval --model mistralai/Ministral-3-3B-Instruct-2512-BF16 --n 400 --out /tmp/oulipo-eval/base"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "generated by oulipo/tasks.py (split eval, seeds 0 1 2) inside the eval command"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -155,11 +160,11 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
+artifacts: ["oulipo/results/"]       # paths with logs, traces or profiles
 agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "eval_command scores the model given to --model; pass the trained checkpoint to score ours. Halo trained both stages on Modal (one H100). Data generation, GRPO rollouts and every eval ran with vLLM 0.30 on our own RTX 5000 Ada GPUs, which cannot run Halo. oulipo/results/ holds the eval summaries, the regression check and both training logs."           # free form: anything else the judges should know
+limitations: "One eval task in five passes; exact word counts and three-constraint sets mostly fail. Some passing texts are stilted or contain invented words that the 90 percent lexicon guard lets through. General check against the base: MMLU 64.1 to 62.5, IFEval prompt-strict 51.9 to 55.5, GSM8K flexible 76.5 to 77.6, tool calls 100 to 100 (a saturated test). The acrostic word ART is in both language pools: French training and English eval (40 of 1,200 eval tasks). One base model, one training seed."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "mistralai/Ministral-3-3B-Instruct-2512-BF16"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

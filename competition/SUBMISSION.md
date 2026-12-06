@@ -5,38 +5,77 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-mistral
+- Model: mistralai/Ministral-3-3B-Instruct-2512-BF16
+- Category (optimization tracks): none
+- Reference row (optimization tracks): none
+- Best-use tracks: none
+- Team lead: @Timmor77
+- Branch of the public fork that holds the final code: oulipo
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+**Oulipo-bot** teaches Ministral 3 3B to write short French and English texts under exact constraints: lipogram, acrostic, tautogram and word count, alone or combined. Everything lives in a new `oulipo/` package; `halo/` is unchanged.
+
+Code checks every constraint, plus guards on script, language, known words and repetition, so no judge model is needed. The base model writes its own SFT data under constrained decoding: token masks for lipograms and tautograms, forced line initials for acrostics. The checker keeps only the texts that pass.
+
+Halo then trains two stages on one H100:
+
+- **SFT:** a LoRA on 7,067 conversations.
+- **Offline GRPO:** 1,200 groups of 8 rollouts with a dense reward.
+
+Eval tasks use held-out topics and acrostic words, plus three-constraint sets never trained on.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Strict pass rate (every constraint and every guard hold), in % of tasks:
+
+| | Base | Trained |
+|---|---|---|
+| All tasks (headline) | 6.4 | 20.1 |
+| 1 constraint | 16.0 | 41.2 |
+| 2 constraints | 0.0 | 8.7 |
+| 3 constraints (never trained on) | 0.0 | 0.4 |
+| French | 5.8 | 20.0 |
+| English | 7.0 | 20.2 |
+
+Conditions:
+
+- 400 eval tasks per seed, seeds 0, 1 and 2, one sample per task.
+- Temperature 0.7, top-p 0.95, at most 400 new tokens, batch 32.
+- Standard deviation over the seeds: 1.0 for the base, 0.7 for the trained model.
+- `python -m oulipo.eval`, transformers backend, measured on RTX 5000 Ada.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python -m oulipo.eval --model mistralai/Ministral-3-3B-Instruct-2512-BF16 --n 400 --out /tmp/oulipo-eval/base
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The command runs the three seeds on one GPU. Pass the trained checkpoint to `--model` to score it.
+
+Training:
+
+1. `halo launch sft oulipo/configs/sft-ministral3-3b-lora.yaml -n 1`
+2. Merge the SFT adapter, then `halo launch grpo/offline oulipo/configs/grpo-offline-ministral3-3b-lora.yaml -n 1`
+
+`oulipo/modal_train.py` runs both stages on Modal. The data code is in `oulipo/`: `tasks.py`, `sample_vllm.py`, `build_sft.py` and `build_grpo.py`.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+<!-- To confirm: nothing beyond the base model and the libraries the writeup lists? -->
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+- **Pass rate:** One eval task in five passes. Exact word counts and three-constraint sets mostly fail.
+- **Text quality:** Some passing texts are stilted or contain invented words that the 90 percent lexicon guard lets through.
+- **General check against the base:**
+  - MMLU from 64.1 to 62.5;
+  - IFEval prompt-strict from 51.9 to 55.5;
+  - GSM8K flexible from 76.5 to 77.6;
+  - tool calls 100 in both, a saturated test.
+- **One shared word:** The acrostic word ART is in both language pools: it falls in French training and in the English eval, 40 of the 1,200 eval tasks.
+- **One run:** One base model, one training seed.
 
 ## Acknowledgment
 
