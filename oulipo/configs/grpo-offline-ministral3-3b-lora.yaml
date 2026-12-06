@@ -2,7 +2,7 @@
 # Data: groups built by `python -m oulipo.build_grpo` from 8 samples per train task of the SFT model, each scored by
 # the Oulipo checker (dense reward: partial constraint scores, zero on a guard failure, plus the strict pass).
 # Derived from examples/grpo/offline/ministral3/offline-grpo-ministral3-8b-gsm8k.yaml; one GPU.
-# Launch: modal run oulipo/modal_train.py --method grpo/offline --config <this config> ... (see modal_train.py)
+# Launch: modal run oulipo/modal_train.py::main --method grpo/offline --config <this config> ... (see modal_train.py)
 
 # --- Model ---
 model_name_or_path: /mnt/halo/models/oulipo-sft-v1-merged

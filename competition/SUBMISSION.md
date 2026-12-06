@@ -32,19 +32,19 @@ Strict pass rate (every constraint and every guard hold), in % of tasks:
 
 | | Base | Trained |
 |---|---|---|
-| All tasks (headline) | 6.4 | 20.1 |
-| 1 constraint | 16.0 | 41.2 |
-| 2 constraints | 0.0 | 8.7 |
-| 3 constraints (never trained on) | 0.0 | 0.4 |
-| French | 5.8 | 20.0 |
-| English | 7.0 | 20.2 |
+| All tasks (headline) | 5.25 | 19.83 |
+| 1 constraint | 13.13 | 39.58 |
+| 2 constraints | 0.0 | 8.96 |
+| 3 constraints (never trained on) | 0.0 | 2.08 |
+| French | 4.0 | 18.17 |
+| English | 6.5 | 21.5 |
 
 Conditions:
 
 - 400 eval tasks per seed, seeds 0, 1 and 2, one sample per task.
 - Temperature 0.7, top-p 0.95, at most 400 new tokens, batch 32.
-- Standard deviation over the seeds: 1.0 for the base, 0.7 for the trained model.
-- `python -m oulipo.eval`, transformers backend, measured on RTX 5000 Ada.
+- Standard deviation over the seeds: 0.20 for the base, 1.70 for the trained model.
+- `python -m oulipo.eval`, transformers backend, on one H100 in the public Halo image (`halo:hopper-1.3.0`).
 
 ## How to reproduce
 
@@ -52,14 +52,14 @@ Conditions:
 python -m oulipo.eval --model mistralai/Ministral-3-3B-Instruct-2512-BF16 --n 400 --out /tmp/oulipo-eval/base
 ```
 
-The command runs the three seeds on one GPU. Pass the trained checkpoint to `--model` to score it.
+The command runs the three seeds on one H100 in 4 minutes at most. Pass the trained checkpoint to `--model` to score it.
 
 Training:
 
 1. `halo launch sft oulipo/configs/sft-ministral3-3b-lora.yaml -n 1`
 2. Merge the SFT adapter, then `halo launch grpo/offline oulipo/configs/grpo-offline-ministral3-3b-lora.yaml -n 1`
 
-`oulipo/modal_train.py` runs both stages on Modal. The data code is in `oulipo/`: `tasks.py`, `sample_vllm.py`, `build_sft.py` and `build_grpo.py`.
+`oulipo/modal_train.py` runs both stages on Modal (`::main`), and the eval too (`::score`). The data code is in `oulipo/`: `tasks.py`, `sample_vllm.py`, `build_sft.py` and `build_grpo.py`.
 
 ## What it builds on
 

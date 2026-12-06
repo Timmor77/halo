@@ -2,7 +2,7 @@
 # Data: rows built by `python -m oulipo.build_sft` (system + user + assistant, every assistant passing the checker).
 # Derived from examples/sft/ministral3/ministral3-14b-ultrachat-lora.yaml; see agent-docs/models/ministral3.md.
 # Launch (one GPU, inside the Halo image): halo launch sft oulipo/configs/sft-ministral3-3b-lora.yaml -n 1
-# On Modal: modal run oulipo/modal_train.py --method sft --config <this config> --data <sft.jsonl> --remote-data /data/oulipo/sft.jsonl
+# On Modal: modal run oulipo/modal_train.py::main --method sft --config <this config> --data <sft.jsonl> --remote-data /data/oulipo/sft.jsonl
 
 # --- Model ---
 model_name_or_path: mistralai/Ministral-3-3B-Instruct-2512-BF16
