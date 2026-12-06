@@ -6,6 +6,7 @@ from oulipo.build_sft import relabel_word_count
 from oulipo.constraints import Acrostic, Lipogram, Tautogram, WordCount, guard_failure
 from oulipo.score import score_text
 from oulipo.tasks import ACROSTIC_WORDS, TOPICS, _pool, build_prompt, build_tasks
+from oulipo.tool_calls import build_items, call_matches, parse_call
 
 FR_NO_E = "Un chat gris dort sur un tapis doux, au fond du salon, durant la nuit sans bruit."
 FR_LONG_NO_E = (
@@ -120,3 +121,15 @@ def test_length_rule_only_in_prompts_without_count_or_acrostic():
         kinds = {c["kind"] for c in task["constraints"]}
         has_rule = "30" in task["messages"][1]["content"].splitlines()[-1]
         assert has_rule == (not kinds & {"word_count", "acrostic"})
+
+
+def test_tool_call_parsing_and_matching():
+    item = {"tool": "set_timer", "args": {"minutes": 12, "label": "tea"}}
+    assert call_matches(item, parse_call('[TOOL_CALLS]set_timer[ARGS]{"minutes": 12, "label": "Tea"}'))
+    assert call_matches(
+        item, parse_call('[TOOL_CALLS][{"name": "set_timer", "arguments": {"minutes": 12, "label": "tea"}}]')
+    )
+    assert not call_matches(item, parse_call('[TOOL_CALLS]set_timer[ARGS]{"minutes": 13, "label": "tea"}'))
+    assert not call_matches(item, parse_call("Sure, I set a 12-minute tea timer."))
+    assert len({i["tool"] for i in build_items(40, seed=0)}) == 4
+    assert build_items(10, seed=1) == build_items(10, seed=1)
