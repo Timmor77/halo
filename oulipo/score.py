@@ -11,7 +11,7 @@ import statistics
 import sys
 from collections import defaultdict
 
-from oulipo.constraints import constraint_from_dict, guard_failure
+from oulipo.constraints import constraint_from_dict, guard_failure, min_words_for
 
 
 def score_text(task: dict, text: str) -> dict:
@@ -19,7 +19,7 @@ def score_text(task: dict, text: str) -> dict:
     for data in task["constraints"]:
         check = constraint_from_dict(data).check(text)
         checks[data["kind"]] = {"ok": check.ok, "score": round(check.score, 4), "detail": check.detail}
-    guard = guard_failure(text, task["lang"])
+    guard = guard_failure(text, task["lang"], min_words_for([c["kind"] for c in task["constraints"]]))
     all_ok = all(c["ok"] for c in checks.values())
     soft = 0.0 if guard else statistics.fmean(c["score"] for c in checks.values())
     strict = guard is None and all_ok

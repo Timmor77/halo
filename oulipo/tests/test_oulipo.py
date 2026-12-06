@@ -8,6 +8,9 @@ from oulipo.score import score_text
 from oulipo.tasks import ACROSTIC_WORDS, TOPICS, _pool, build_prompt, build_tasks
 
 FR_NO_E = "Un chat gris dort sur un tapis doux, au fond du salon, durant la nuit sans bruit."
+FR_LONG_NO_E = (
+    FR_NO_E + " Au matin, il bondit sur un divan, boit un bol du lait, puis il part au jardin pour voir un mulot."
+)
 EN_TEXT = "A grey cat sleeps on a soft rug in the corner of a quiet room while rain falls outside."
 
 
@@ -54,7 +57,10 @@ def test_guards():
 
 def test_score_text_strict_requires_guards_and_constraints():
     task = {"lang": "fr", "constraints": [{"kind": "lipogram", "letter": "e"}]}
-    assert score_text(task, FR_NO_E)["strict"]
+    assert score_text(task, FR_LONG_NO_E)["strict"]
+    assert score_text(task, FR_NO_E)["guard"].startswith("too_short")  # 17 words: under the 30-word floor
+    counted = {"lang": "fr", "constraints": [{"kind": "lipogram", "letter": "e"}, {"kind": "word_count", "n": 17}]}
+    assert score_text(counted, FR_NO_E)["strict"]  # a word count sets its own length
     failed = score_text(task, "Un chat dort.")
     assert not failed["strict"] and failed["soft"] == 0.0 and failed["guard"]
 
@@ -107,3 +113,10 @@ def test_relabel_word_count_only_fixes_the_count():
     assert score_text(fixed, FR_NO_E)["strict"]
     broken = {**row, "completion": FR_NO_E + " Il est tard."}  # "est" breaks the lipogram: no relabel
     assert relabel_word_count(broken) is None
+
+
+def test_length_rule_only_in_prompts_without_count_or_acrostic():
+    for task in build_tasks("eval", 60, seed=2):
+        kinds = {c["kind"] for c in task["constraints"]}
+        has_rule = "30" in task["messages"][1]["content"].splitlines()[-1]
+        assert has_rule == (not kinds & {"word_count", "acrostic"})

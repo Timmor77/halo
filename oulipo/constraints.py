@@ -11,6 +11,8 @@ from oulipo.lexicon import is_language, known_ratio
 from oulipo.text import first_letter, fold, fold_char, lines, non_latin_letters, word_parts, words
 
 MIN_WORDS = 8
+# Without a word count or an acrostic the prompt asks for 30 words or more: a three-word lipogram is no text.
+FREE_LENGTH_MIN_WORDS = 30
 MAX_WORDS = 300
 MIN_KNOWN_RATIO = 0.9
 MIN_DISTINCT_RATIO = 0.4
@@ -120,13 +122,18 @@ def constraint_to_dict(constraint: Constraint) -> dict:
     return asdict(constraint)
 
 
-def guard_failure(text: str, lang: str) -> str | None:
+def min_words_for(kinds: list[str]) -> int:
+    """The length floor of a task: its word count or acrostic sets the length, otherwise the prompt's 30 words."""
+    return MIN_WORDS if {"word_count", "acrostic"} & set(kinds) else FREE_LENGTH_MIN_WORDS
+
+
+def guard_failure(text: str, lang: str, min_words: int = MIN_WORDS) -> str | None:
     """The first guard the text fails, or None: script, length, language, lexicon, repetition."""
     foreign = non_latin_letters(text)
     if foreign:
         return f"script: {''.join(foreign)}"
     count = len(words(text))
-    if count < MIN_WORDS:
+    if count < min_words:
         return f"too_short: {count} words"
     if count > MAX_WORDS:
         return f"too_long: {count} words"

@@ -12,12 +12,14 @@ import random
 import sys
 
 from oulipo.constraints import (
+    FREE_LENGTH_MIN_WORDS,
     Acrostic,
     Constraint,
     Lipogram,
     Tautogram,
     WordCount,
     constraint_to_dict,
+    min_words_for,
 )
 
 SPLITS = ("train", "eval")
@@ -250,6 +252,12 @@ SYSTEM = {
 }
 
 
+LENGTH_RULE = {
+    "fr": f"Le texte fait au moins {FREE_LENGTH_MIN_WORDS} mots.",
+    "en": f"The text is at least {FREE_LENGTH_MIN_WORDS} words long.",
+}
+
+
 def _split_of(key: str) -> str:
     digest = int(hashlib.sha256(key.encode("utf-8")).hexdigest()[:8], 16)
     return "eval" if (digest % 1000) / 1000 < EVAL_SHARE else "train"
@@ -294,7 +302,10 @@ def build_prompt(lang: str, topic: str, constraints: list[Constraint]) -> list[d
     else:
         head = f"Write a short text about this topic: {topic}."
         rules = "Constraints:"
-    body = "\n".join(f"- {c.describe(lang)}" for c in constraints)
+    lines = [c.describe(lang) for c in constraints]
+    if min_words_for([c.kind for c in constraints]) == FREE_LENGTH_MIN_WORDS:
+        lines.append(LENGTH_RULE[lang])
+    body = "\n".join(f"- {line}" for line in lines)
     return [{"role": "system", "content": SYSTEM[lang]}, {"role": "user", "content": f"{head}\n{rules}\n{body}"}]
 
 
