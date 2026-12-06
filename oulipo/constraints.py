@@ -12,8 +12,9 @@ from oulipo.text import first_letter, fold, fold_char, lines, non_latin_letters,
 
 MIN_WORDS = 8
 MAX_WORDS = 300
-MIN_KNOWN_RATIO = 0.85
+MIN_KNOWN_RATIO = 0.9
 MIN_DISTINCT_RATIO = 0.4
+MIN_LINE_WORDS = 2  # an acrostic line is a line of text, not a lone letter
 
 
 @dataclass(frozen=True)
@@ -42,7 +43,7 @@ class Lipogram:
 
 @dataclass(frozen=True)
 class Acrostic:
-    """Exactly ``len(word)`` lines, whose first letters spell ``word`` top to bottom."""
+    """Exactly ``len(word)`` lines of two words or more, whose first letters spell ``word`` top to bottom."""
 
     word: str
     kind: str = "acrostic"
@@ -58,11 +59,14 @@ class Acrostic:
 
     def check(self, text: str) -> Check:
         target = fold(self.word)
-        initials = "".join(first_letter(line) for line in lines(text))
+        text_lines = lines(text)
+        initials = "".join(first_letter(line) for line in text_lines)
         matched = sum(a == b for a, b in zip(initials, target, strict=False))
         length_factor = min(len(initials), len(target)) / max(len(initials), len(target), 1)
-        score = matched / len(target) * length_factor
-        return Check(initials == target, score, f"initials {initials.upper() or '∅'} for {target.upper()}")
+        stubs = sum(len(words(line)) < MIN_LINE_WORDS for line in text_lines)
+        score = matched / len(target) * length_factor * (1 - stubs / max(len(text_lines), 1))
+        detail = f"initials {initials.upper() or '∅'} for {target.upper()}" + (f", {stubs} stub lines" if stubs else "")
+        return Check(initials == target and not stubs, score, detail)
 
 
 @dataclass(frozen=True)

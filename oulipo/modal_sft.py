@@ -1,10 +1,10 @@
 """Train the Oulipo LoRA with Halo on one Modal GPU, then copy the adapter back.
 
-    modal secret create huggingface-secret HF_TOKEN=hf_...      # once
     modal run oulipo/modal_sft.py --data data/sft.jsonl          # upload, train, keep the run in the volume
     modal volume get halo-runs checkpoints/oulipo-ministral3-3b-lora ./adapters/
 
 The config is oulipo/configs/sft-ministral3-3b-lora.yaml; it reads the data at /mnt/halo/data/oulipo/sft.jsonl.
+The base model and the data are public or uploaded, so the run needs no Hugging Face token.
 """
 
 import subprocess
@@ -43,7 +43,6 @@ image = (
     image=image,
     gpu="H100",
     volumes={"/mnt/halo": volume},
-    secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=3 * 3600,
 )
 def train() -> int:

@@ -2,9 +2,10 @@
 
 import pytest
 
+from oulipo.build_sft import relabel_word_count
 from oulipo.constraints import Acrostic, Lipogram, Tautogram, WordCount, guard_failure
 from oulipo.score import score_text
-from oulipo.tasks import ACROSTIC_WORDS, TOPICS, _pool, build_tasks
+from oulipo.tasks import ACROSTIC_WORDS, TOPICS, _pool, build_prompt, build_tasks
 
 FR_NO_E = "Un chat gris dort sur un tapis doux, au fond du salon, durant la nuit sans bruit."
 EN_TEXT = "A grey cat sleeps on a soft rug in the corner of a quiet room while rain falls outside."
@@ -27,7 +28,7 @@ def test_acrostic_ignores_markdown_and_counts_lines():
     text = "**M**atin calme sur la plage\n- **E**cume blanche des vagues\n3. Rochers noirs et mouettes"
     assert Acrostic("MER").check(text).ok
     assert not Acrostic("MER").check(text + "\nSoleil couchant").ok
-    partial = Acrostic("MER").check("Matin\nOmbre\nRive")
+    partial = Acrostic("MER").check("Matin calme\nOmbre bleue\nRive grise")
     assert not partial.ok and partial.score == pytest.approx(2 / 3)
 
 
@@ -79,3 +80,30 @@ def test_generated_constraints_are_compatible():
                 assert kinds["lipogram"]["letter"] != kinds["tautogram"]["letter"]
     assert {t["combo"].count("+") for t in build_tasks("eval", 200, seed=0)} == {0, 1, 2}
     assert {t["combo"].count("+") for t in build_tasks("train", 200, seed=0)} == {0, 1}
+
+
+def test_acrostic_rejects_lone_letter_lines():
+    stub = Acrostic("NUAGE").check("Nuit calme sur la mer\nUne voile au loin\nAube grise et froide\nG\nE")
+    assert not stub.ok and "stub" in stub.detail
+
+
+def test_tautogram_without_function_words_keeps_its_language():
+    tauto = "Bouleaux bourdonnant, bois bercés, brumes basses, braises brillantes, bancs boisés, bourgeons bleus."
+    assert guard_failure(tauto, "fr") is None
+    assert guard_failure(tauto, "en").startswith("language")
+
+
+def test_relabel_word_count_only_fixes_the_count():
+    constraints = [Lipogram("e"), WordCount(40)]
+    row = {
+        "lang": "fr",
+        "topic": "la nuit",
+        "constraints": [{"kind": "lipogram", "letter": "e"}, {"kind": "word_count", "n": 40}],
+        "messages": build_prompt("fr", "la nuit", constraints),
+        "completion": FR_NO_E,
+    }
+    fixed = relabel_word_count(row)
+    assert fixed["constraints"][1]["n"] == 17 and "exactement 17 mots" in fixed["messages"][1]["content"]
+    assert score_text(fixed, FR_NO_E)["strict"]
+    broken = {**row, "completion": FR_NO_E + " Il est tard."}  # "est" breaks the lipogram: no relabel
+    assert relabel_word_count(broken) is None

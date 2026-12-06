@@ -68,12 +68,13 @@ def _prompt_ids(tokenizer, messages: list[dict], prefix: str = "") -> list[int]:
     return list(ids)
 
 
-def _sampling(args, n: int, allowed: list[int] | None, stop: list[str] | None = None, max_tokens=None):
+def _sampling(args, n: int, allowed: list[int] | None, stop: list[str] | None = None, max_tokens=None, min_tokens=0):
     return SamplingParams(
         n=n,
         temperature=args.temperature,
         top_p=args.top_p,
         max_tokens=max_tokens or args.max_tokens,
+        min_tokens=min_tokens,
         allowed_token_ids=allowed,
         stop=stop,
     )
@@ -112,7 +113,7 @@ def sample_masked_acrostics(llm, tokenizer, tasks, args, allowed_cache, lora) ->
             for s_index in range(args.k):
                 prefix = states[t_index][s_index] + word[line_index]
                 prompts.append(TokensPrompt(prompt_token_ids=_prompt_ids(tokenizer, task["messages"], prefix)))
-                params.append(_sampling(args, 1, allowed, stop=["\n"], max_tokens=args.max_line_tokens))
+                params.append(_sampling(args, 1, allowed, stop=["\n"], max_tokens=args.max_line_tokens, min_tokens=4))
                 slots.append((t_index, s_index, word[line_index]))
         outputs = llm.generate(prompts, params, lora_request=lora, use_tqdm=True)
         for (t_index, s_index, letter), out in zip(slots, outputs, strict=True):

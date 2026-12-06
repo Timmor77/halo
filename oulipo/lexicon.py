@@ -198,8 +198,11 @@ def known_ratio(parts: list[str], lang: str) -> float:
 
 
 def is_language(parts: list[str], lang: str) -> bool:
-    """True when the text holds more function words of ``lang`` than of the other language."""
+    """True when the text holds more function words of ``lang`` than of any other language; with none of either
+    (a tautogram drops most of them), when its word list knows at least as many words as any other's."""
     lowered = [p.lower() for p in parts]
     counts = {code: sum(p in words for p in lowered) for code, words in FUNCTION_WORDS.items()}
     other = max(count for code, count in counts.items() if code != lang)
-    return counts[lang] > other
+    if counts[lang] or other:
+        return counts[lang] > other
+    return known_ratio(parts, lang) >= max(known_ratio(parts, code) for code in LANGS if code != lang)
