@@ -49,10 +49,15 @@ Conditions:
 ## How to reproduce
 
 ```bash
+python -m oulipo.eval --model Timmor/oulipo-bot-ministral-3-3b --n 400 --out /tmp/oulipo-eval/final
 python -m oulipo.eval --model mistralai/Ministral-3-3B-Instruct-2512-BF16 --n 400 --out /tmp/oulipo-eval/base
 ```
 
-The command runs the three seeds on one H100 in 4 minutes at most. Pass the trained checkpoint to `--model` to score it.
+Each command runs the three seeds on one H100 in 4 minutes at most.
+
+- Model: https://huggingface.co/Timmor/oulipo-bot-ministral-3-3b
+- Data: https://huggingface.co/datasets/Timmor/oulipo-bot-data
+- Writeup: https://huggingface.co/spaces/Timmor/oulipo-bot
 
 Training:
 
@@ -63,7 +68,7 @@ Training:
 
 ## What it builds on
 
-<!-- To confirm: nothing beyond the base model and the libraries the writeup lists? -->
+Nothing beyond the base model and the libraries the writeup lists.
 
 ## Limits
 

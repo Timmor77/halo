@@ -172,10 +172,8 @@ Built image im-iP6P2pcnmldCWUW7hUsXj0 in 5.32s
 
 
 ✓ Created objects.
-├── ✓ Uploaded /Users/timmor/Documents/Informatics/Halo 
-│   Competition/halo-private/oulipo/modal_sft.py
-├── ✓ Uploaded /Users/timmor/Documents/Informatics/Halo 
-│   Competition/halo-private/oulipo
+├── ✓ Uploaded <checkout>/oulipo/modal_sft.py
+├── ✓ Uploaded <checkout>/oulipo
 └── ✓ Created Function train.
 Sun Dec  6 13:53:45 2026       
 +-----------------------------------------------------------------------------------------+
