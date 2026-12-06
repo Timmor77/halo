@@ -298,11 +298,16 @@ def build_prompt(lang: str, topic: str, constraints: list[Constraint]) -> list[d
     return [{"role": "system", "content": SYSTEM[lang]}, {"role": "user", "content": f"{head}\n{rules}\n{body}"}]
 
 
-def build_tasks(split: str, n: int, seed: int, langs: tuple[str, ...] = ("fr", "en")) -> list[dict]:
+def build_tasks(
+    split: str, n: int, seed: int, langs: tuple[str, ...] = ("fr", "en"), combos: tuple[str, ...] | None = None
+) -> list[dict]:
+    """``n`` tasks cycling over ``langs`` and the split's constraint sets (or the ``combos`` named, "a+b" form)."""
     if split not in SPLITS:
         raise ValueError(f"unknown split {split!r}; expected one of {SPLITS}")
-    rng = random.Random(f"{split}:{seed}")
-    combos = TRAIN_COMBOS if split == "train" else EVAL_COMBOS
+    # The default draw keeps its seed string, so earlier runs regenerate the same tasks.
+    filtered = langs != ("fr", "en") or combos
+    rng = random.Random(f"{split}:{seed}:{','.join(langs)}:{','.join(combos or ())}" if filtered else f"{split}:{seed}")
+    combos = [tuple(c.split("+")) for c in combos] if combos else (TRAIN_COMBOS if split == "train" else EVAL_COMBOS)
     tasks = []
     for index in range(n):
         lang = langs[index % len(langs)]

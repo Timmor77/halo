@@ -130,6 +130,8 @@ def main() -> None:
     parser.add_argument("--split", choices=("train", "eval"))
     parser.add_argument("--n", type=int)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--langs", nargs="+", default=["fr", "en"])
+    parser.add_argument("--combos", nargs="+", help="constraint sets to draw, e.g. lipogram lipogram+acrostic")
     parser.add_argument("--k", type=int, default=1, help="samples per task")
     parser.add_argument("--mode", choices=("free", "masked"), default="free")
     parser.add_argument("--temperature", type=float, default=0.8)
@@ -144,7 +146,7 @@ def main() -> None:
     if args.tasks:
         tasks = [json.loads(line) for line in Path(args.tasks).read_text(encoding="utf-8").splitlines() if line]
     else:
-        tasks = build_tasks(args.split, args.n, args.seed)
+        tasks = build_tasks(args.split, args.n, args.seed, tuple(args.langs), tuple(args.combos or ()) or None)
 
     config = AutoConfig.from_pretrained(args.model)
     extra = {"limit_mm_per_prompt": {"image": 0}} if hasattr(config, "vision_config") else {}
