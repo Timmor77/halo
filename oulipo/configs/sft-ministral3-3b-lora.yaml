@@ -1,0 +1,58 @@
+# SFT — Ministral 3 3B LoRA on Oulipo writing tasks, one GPU (base frozen, adapters mergeable after training).
+# Data: rows built by `python -m oulipo.build_sft` (system + user + assistant, every assistant passing the checker).
+# Derived from examples/sft/ministral3/ministral3-14b-ultrachat-lora.yaml; see agent-docs/models/ministral3.md.
+# Launch (one GPU, inside the Halo image): halo launch sft oulipo/configs/sft-ministral3-3b-lora.yaml -n 1
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-3B-Instruct-2512-BF16
+use_liger_kernel: false               # Liger has no applier for this class
+
+# --- Dataset ---
+dataset:
+- /mnt/halo/data/oulipo/sft.jsonl
+conversation_field: messages
+test_size: 0.02
+
+# --- LoRA (language model projections only, as the family's LoRA recipe) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+seed: 0
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+gradient_accumulation_steps: 4        # 32 conversations per optimizer step on one GPU
+num_train_epochs: 2.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 20
+
+# --- Sequence Length & Packing ---
+max_length: 1024
+packing: false
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/oulipo-ministral3-3b-lora
+eval_strategy: steps
+eval_steps: 50
+save_strategy: steps
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 5
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+# [/INST] immediately precedes the assistant content; every row carries its own system prompt, so the hub
+# template never inserts its dated default one.
+assistant_message_template: "[/INST]"

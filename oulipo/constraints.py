@@ -1,0 +1,138 @@
+"""Oulipo constraints and the guards every answer must pass, each checked exactly by code.
+
+A constraint describes itself in French or English (the prompt) and checks a text: ``ok`` for an exact pass and
+``score`` in [0, 1] for partial credit. Guards reject texts that satisfy a constraint by cheating: letters from
+another script, invented or misspelled words, the wrong language, a text too short or made of repetitions.
+"""
+
+from dataclasses import asdict, dataclass
+
+from oulipo.lexicon import is_language, known_ratio
+from oulipo.text import first_letter, fold, fold_char, lines, non_latin_letters, word_parts, words
+
+MIN_WORDS = 8
+MAX_WORDS = 300
+MIN_KNOWN_RATIO = 0.85
+MIN_DISTINCT_RATIO = 0.4
+
+
+@dataclass(frozen=True)
+class Check:
+    ok: bool
+    score: float
+    detail: str
+
+
+@dataclass(frozen=True)
+class Lipogram:
+    """The text never uses ``letter``, accented forms and ligatures included ("é" and "œ" hold an e)."""
+
+    letter: str
+    kind: str = "lipogram"
+
+    def describe(self, lang: str) -> str:
+        if lang == "fr":
+            return f"N'utilise jamais la lettre « {self.letter} », sous aucune forme (ni accentuée, ni majuscule)."
+        return f"Never use the letter '{self.letter}', in any form (uppercase or accented)."
+
+    def check(self, text: str) -> Check:
+        count = fold(text).count(self.letter)
+        return Check(count == 0, 1.0 / (1 + count), f"{count} × '{self.letter}'")
+
+
+@dataclass(frozen=True)
+class Acrostic:
+    """Exactly ``len(word)`` lines, whose first letters spell ``word`` top to bottom."""
+
+    word: str
+    kind: str = "acrostic"
+
+    def describe(self, lang: str) -> str:
+        n = len(self.word)
+        if lang == "fr":
+            return (
+                f"Écris exactement {n} lignes ; la première lettre de chaque ligne, lue de haut en bas, "
+                f"forme le mot « {self.word} »."
+            )
+        return f"Write exactly {n} lines; the first letter of each line, read top to bottom, spells '{self.word}'."
+
+    def check(self, text: str) -> Check:
+        target = fold(self.word)
+        initials = "".join(first_letter(line) for line in lines(text))
+        matched = sum(a == b for a, b in zip(initials, target, strict=False))
+        length_factor = min(len(initials), len(target)) / max(len(initials), len(target), 1)
+        score = matched / len(target) * length_factor
+        return Check(initials == target, score, f"initials {initials.upper() or '∅'} for {target.upper()}")
+
+
+@dataclass(frozen=True)
+class Tautogram:
+    """Every word of ``min_len`` letters or more starts with ``letter`` (elisions and compounds split)."""
+
+    letter: str
+    min_len: int = 3
+    kind: str = "tautogram"
+
+    def describe(self, lang: str) -> str:
+        if lang == "fr":
+            return f"Chaque mot de {self.min_len} lettres ou plus commence par la lettre « {self.letter} »."
+        return f"Every word of {self.min_len} letters or more starts with the letter '{self.letter}'."
+
+    def check(self, text: str) -> Check:
+        long_parts = [p for p in word_parts(text) if len(p) >= self.min_len]
+        if not long_parts:
+            return Check(False, 0.0, "no word long enough")
+        hits = sum(fold_char(p[0])[:1] == self.letter for p in long_parts)
+        return Check(hits == len(long_parts), hits / len(long_parts), f"{hits}/{len(long_parts)} words")
+
+
+@dataclass(frozen=True)
+class WordCount:
+    """Exactly ``n`` words; "l'eau" and "peut-être" count as one word each."""
+
+    n: int
+    kind: str = "word_count"
+
+    def describe(self, lang: str) -> str:
+        if lang == "fr":
+            return f"Le texte contient exactement {self.n} mots (« l'eau » ou « peut-être » comptent pour un mot)."
+        return f'The text has exactly {self.n} words ("don\'t" or "well-known" count as one word).'
+
+    def check(self, text: str) -> Check:
+        count = len(words(text))
+        return Check(count == self.n, max(0.0, 1.0 - abs(count - self.n) / self.n), f"{count}/{self.n} words")
+
+
+Constraint = Lipogram | Acrostic | Tautogram | WordCount
+CONSTRAINT_TYPES: dict[str, type] = {cls.kind: cls for cls in (Lipogram, Acrostic, Tautogram, WordCount)}
+
+
+def constraint_from_dict(data: dict) -> Constraint:
+    fields = {k: v for k, v in data.items() if k != "kind"}
+    return CONSTRAINT_TYPES[data["kind"]](**fields)
+
+
+def constraint_to_dict(constraint: Constraint) -> dict:
+    return asdict(constraint)
+
+
+def guard_failure(text: str, lang: str) -> str | None:
+    """The first guard the text fails, or None: script, length, language, lexicon, repetition."""
+    foreign = non_latin_letters(text)
+    if foreign:
+        return f"script: {''.join(foreign)}"
+    count = len(words(text))
+    if count < MIN_WORDS:
+        return f"too_short: {count} words"
+    if count > MAX_WORDS:
+        return f"too_long: {count} words"
+    parts = word_parts(text)
+    if not is_language(parts, lang):
+        return f"language: not {lang}"
+    ratio = known_ratio(parts, lang)
+    if ratio < MIN_KNOWN_RATIO:
+        return f"lexicon: {ratio:.2f} known"
+    long_parts = [p.lower() for p in parts if len(p) >= 3]
+    if len(long_parts) >= 20 and len(set(long_parts)) / len(long_parts) < MIN_DISTINCT_RATIO:
+        return "repetitive"
+    return None
