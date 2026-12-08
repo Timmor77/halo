@@ -1,8 +1,9 @@
 """Seeded generator of Oulipo writing tasks in French and English, with disjoint train and eval pools.
 
-A task is a topic plus one to three constraints. Topics and acrostic words are split between ``train`` and
-``eval`` by a stable hash, so eval items never reuse a training topic or word; ``eval`` also draws combinations of
-three constraints, which training never sees. ``python -m oulipo.tasks --split eval --n 300 --seed 0`` prints JSONL.
+A task is a topic plus one to three constraints. Training topics are the train share of ``TOPICS`` by a stable hash;
+eval topics come from ``EVAL_TOPICS``, written apart, so no eval topic is a training topic in either language.
+Acrostic words are split by the same hash, and an eval word is also absent from the other language's training
+words. ``eval`` also draws combinations of three constraints, which training never sees. ``python -m oulipo.tasks --split eval --n 300 --seed 0`` prints JSONL.
 """
 
 import argparse
@@ -21,6 +22,7 @@ from oulipo.constraints import (
     constraint_to_dict,
     min_words_for,
 )
+from oulipo.text import fold
 
 SPLITS = ("train", "eval")
 EVAL_SHARE = 0.25
@@ -152,6 +154,87 @@ TOPICS = {
     ],
 }
 
+# Eval topics, written apart from TOPICS and in another register (everyday, modern): no eval topic is a training
+# topic or the translation of one. The two lists translate each other.
+EVAL_TOPICS = {
+    "fr": [
+        "un entretien d'embauche raté",
+        "la veille d'un déménagement",
+        "un téléphone à l'écran fêlé",
+        "la salle d'attente du dentiste",
+        "un aspirateur robot",
+        "un ascenseur bloqué entre deux étages",
+        "l'odeur de la peinture fraîche",
+        "un parapluie oublié",
+        "une panne de courant",
+        "un photographe de mariage",
+        "un bus bondé à l'heure de pointe",
+        "un centre commercial abandonné",
+        "un apiculteur",
+        "un vol retardé",
+        "un musicien ambulant",
+        "une plante verte qui refuse de pousser",
+        "une vieille machine à écrire",
+        "une infirmière de garde",
+        "le bruit d'une machine à laver",
+        "une paire de chaussures neuves",
+        "une piscine municipale",
+        "une recette transmise en famille",
+        "un embouteillage",
+        "un volcan",
+        "une montgolfière",
+        "une colonie de fourmis",
+        "un mot de passe oublié",
+        "une longue file d'attente à la poste",
+        "un rendez-vous galant",
+        "une réunion qui n'en finit pas",
+        "une brocante",
+        "une salle de sport le lundi",
+        "un pique-nique",
+        "une coupe de cheveux ratée",
+        "la fin des vacances",
+        "une voiture en panne sur l'autoroute",
+    ],
+    "en": [
+        "a job interview gone wrong",
+        "packing for a move",
+        "a phone with a cracked screen",
+        "a dentist's waiting room",
+        "a robot vacuum cleaner",
+        "an elevator stuck between floors",
+        "the smell of fresh paint",
+        "a forgotten umbrella",
+        "a power cut",
+        "a wedding photographer",
+        "a crowded bus at rush hour",
+        "an abandoned shopping mall",
+        "a beekeeper",
+        "a delayed flight",
+        "a street musician",
+        "a houseplant that refuses to grow",
+        "a typewriter",
+        "a nurse on call",
+        "the noise of a washing machine",
+        "a new pair of shoes",
+        "a public swimming pool",
+        "a family recipe",
+        "a traffic jam",
+        "a volcano",
+        "a hot air balloon",
+        "an ant colony",
+        "a forgotten password",
+        "a long queue at the post office",
+        "a blind date",
+        "a meeting that never ends",
+        "a garage sale",
+        "a gym on Monday",
+        "a picnic",
+        "a bad haircut",
+        "the end of the holidays",
+        "a car broken down on the highway",
+    ],
+}
+
 ACROSTIC_WORDS = {
     "fr": [
         "MER",
@@ -267,15 +350,26 @@ def _pool(items: list[str], lang: str, split: str) -> list[str]:
     return [item for item in items if _split_of(f"{lang}:{item}") == split]
 
 
+def topic_pool(lang: str, split: str) -> list[str]:
+    return EVAL_TOPICS[lang] if split == "eval" else _pool(TOPICS[lang], lang, "train")
+
+
+def acrostic_pool(lang: str, split: str) -> list[str]:
+    """The split's acrostic words; eval drops any word that either language trains on ("ART" is in both)."""
+    words = _pool(ACROSTIC_WORDS[lang], lang, split)
+    if split == "eval":
+        trained = {fold(w) for other, pool in ACROSTIC_WORDS.items() for w in _pool(pool, other, "train")}
+        words = [w for w in words if fold(w) not in trained]
+    return words
+
+
 def _build_constraints(combo: tuple[str, ...], lang: str, split: str, rng: random.Random) -> list[Constraint]:
-    acrostic_pool = _pool(ACROSTIC_WORDS[lang], lang, split)
+    words = acrostic_pool(lang, split)
     letter = None
     if "lipogram" in combo:
         # With an acrostic too, only letters that leave a word of the pool spellable.
         letters = [
-            c
-            for c in LIPOGRAM_LETTERS[lang]
-            if "acrostic" not in combo or any(c not in w.lower() for w in acrostic_pool)
+            c for c in LIPOGRAM_LETTERS[lang] if "acrostic" not in combo or any(c not in w.lower() for w in words)
         ]
         letter = rng.choice(letters)
     built: list[Constraint] = []
@@ -283,8 +377,8 @@ def _build_constraints(combo: tuple[str, ...], lang: str, split: str, rng: rando
         if kind == "lipogram":
             built.append(Lipogram(letter))
         elif kind == "acrostic":
-            words = [w for w in acrostic_pool if letter is None or letter not in w.lower()]
-            built.append(Acrostic(rng.choice(words)))
+            spellable = [w for w in words if letter is None or letter not in w.lower()]
+            built.append(Acrostic(rng.choice(spellable)))
         elif kind == "tautogram":
             starts = [c for c in TAUTOGRAM_LETTERS[lang] if c != letter]
             built.append(Tautogram(rng.choice(starts)))
@@ -324,7 +418,7 @@ def build_tasks(
     tasks = []
     for index in range(n):
         lang = langs[index % len(langs)]
-        topic = rng.choice(_pool(TOPICS[lang], lang, split))
+        topic = rng.choice(topic_pool(lang, split))
         combo = combos[(index // len(langs)) % len(combos)]
         constraints = _build_constraints(combo, lang, split, rng)
         tasks.append(
