@@ -1,5 +1,5 @@
 {
-  "model": "oulipo SFT stage (merged)",
+  "model": "oulipo SFT (merged)",
   "tasks": [
     "ifeval",
     "gsm8k",

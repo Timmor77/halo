@@ -1,0 +1,119 @@
+{
+  "model": "oulipo SFT (merged)",
+  "strict_percent": {
+    "canonical": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 34.58,
+        "strict_std": 0.29,
+        "guard_fail": 4.38
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 4.17,
+        "strict_std": 0.78,
+        "guard_fail": 2.08
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.42,
+        "strict_std": 0.59,
+        "guard_fail": 8.75
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 15.58,
+        "strict_std": 0.42,
+        "guard_fail": 4.33
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 17.33,
+        "strict_std": 1.65,
+        "guard_fail": 1.33
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 13.83,
+        "strict_std": 2.32,
+        "guard_fail": 7.33
+      }
+    },
+    "reworded": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 31.88,
+        "strict_std": 1.35,
+        "guard_fail": 1.25
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 2.08,
+        "strict_std": 1.18,
+        "guard_fail": 2.71
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.42,
+        "strict_std": 0.59,
+        "guard_fail": 2.92
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 13.67,
+        "strict_std": 0.85,
+        "guard_fail": 2.17
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 14.33,
+        "strict_std": 2.46,
+        "guard_fail": 0.83
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 13.0,
+        "strict_std": 1.08,
+        "guard_fail": 3.5
+      }
+    },
+    "user_only": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 30.21,
+        "strict_std": 1.56,
+        "guard_fail": 3.12
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 2.5,
+        "strict_std": 0.51,
+        "guard_fail": 5.62
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.42,
+        "strict_std": 0.59,
+        "guard_fail": 7.08
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 13.17,
+        "strict_std": 0.82,
+        "guard_fail": 4.92
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 14.5,
+        "strict_std": 0.41,
+        "guard_fail": 7.0
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 11.83,
+        "strict_std": 1.43,
+        "guard_fail": 2.83
+      }
+    }
+  }
+}

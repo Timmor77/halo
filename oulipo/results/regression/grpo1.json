@@ -1,5 +1,5 @@
 {
-  "model": "oulipo SFT + GRPO (merged)",
+  "model": "oulipo SFT + GRPO round 1 (merged)",
   "tasks": [
     "ifeval",
     "gsm8k",
