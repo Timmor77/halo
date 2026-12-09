@@ -1,0 +1,790 @@
+{
+  "merge": "round 2 x 2",
+  "eval": {
+    "model": "oulipo SFT + GRPO rounds 1 and 2, round 2 x 2 (tested, not kept)",
+    "adapter": null,
+    "backend": "vllm",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_per_seed": 400,
+    "headline": {
+      "all": {
+        "strict_mean": 0.2075,
+        "strict_std": 0.0143
+      },
+      "en|*": {
+        "strict_mean": 0.2067,
+        "strict_std": 0.0165
+      },
+      "en|acrostic": {
+        "strict_mean": 0.8833,
+        "strict_std": 0.0943
+      },
+      "en|acrostic+word_count": {
+        "strict_mean": 0.0,
+        "strict_std": 0.0
+      },
+      "en|lipogram": {
+        "strict_mean": 0.1667,
+        "strict_std": 0.0471
+      },
+      "en|lipogram+acrostic": {
+        "strict_mean": 0.3,
+        "strict_std": 0.0408
+      },
+      "en|lipogram+acrostic+word_count": {
+        "strict_mean": 0.0167,
+        "strict_std": 0.0236
+      },
+      "en|lipogram+tautogram+word_count": {
+        "strict_mean": 0.0167,
+        "strict_std": 0.0236
+      },
+      "en|lipogram+word_count": {
+        "strict_mean": 0.0667,
+        "strict_std": 0.0624
+      },
+      "en|tautogram": {
+        "strict_mean": 0.4167,
+        "strict_std": 0.0624
+      },
+      "en|tautogram+word_count": {
+        "strict_mean": 0.0333,
+        "strict_std": 0.0236
+      },
+      "en|word_count": {
+        "strict_mean": 0.1667,
+        "strict_std": 0.1027
+      },
+      "fr|*": {
+        "strict_mean": 0.2083,
+        "strict_std": 0.0165
+      },
+      "fr|acrostic": {
+        "strict_mean": 0.8,
+        "strict_std": 0.0408
+      },
+      "fr|acrostic+word_count": {
+        "strict_mean": 0.0167,
+        "strict_std": 0.0236
+      },
+      "fr|lipogram": {
+        "strict_mean": 0.3667,
+        "strict_std": 0.0624
+      },
+      "fr|lipogram+acrostic": {
+        "strict_mean": 0.5333,
+        "strict_std": 0.1247
+      },
+      "fr|lipogram+acrostic+word_count": {
+        "strict_mean": 0.0,
+        "strict_std": 0.0
+      },
+      "fr|lipogram+tautogram+word_count": {
+        "strict_mean": 0.0,
+        "strict_std": 0.0
+      },
+      "fr|lipogram+word_count": {
+        "strict_mean": 0.0833,
+        "strict_std": 0.0236
+      },
+      "fr|tautogram": {
+        "strict_mean": 0.15,
+        "strict_std": 0.0707
+      },
+      "fr|tautogram+word_count": {
+        "strict_mean": 0.0333,
+        "strict_std": 0.0236
+      },
+      "fr|word_count": {
+        "strict_mean": 0.1,
+        "strict_std": 0.0408
+      },
+      "1-constraint": {
+        "strict_mean": 0.3812,
+        "strict_std": 0.0357
+      },
+      "2-constraint": {
+        "strict_mean": 0.1333,
+        "strict_std": 0.0106
+      },
+      "3-constraint": {
+        "strict_mean": 0.0083,
+        "strict_std": 0.0118
+      }
+    },
+    "per_seed": {
+      "0": {
+        "all": {
+          "n": 400,
+          "strict": 0.195,
+          "soft": 0.7286,
+          "constraints_ok": 0.235,
+          "guard_fail": 0.095
+        },
+        "en|*": {
+          "n": 200,
+          "strict": 0.185,
+          "soft": 0.7377,
+          "constraints_ok": 0.22,
+          "guard_fail": 0.065
+        },
+        "en|acrostic": {
+          "n": 20,
+          "strict": 0.75,
+          "soft": 0.85,
+          "constraints_ok": 0.75,
+          "guard_fail": 0.0
+        },
+        "en|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.8275,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "en|lipogram": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.3888,
+          "constraints_ok": 0.1,
+          "guard_fail": 0.0
+        },
+        "en|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.35,
+          "soft": 0.8017,
+          "constraints_ok": 0.35,
+          "guard_fail": 0.0
+        },
+        "en|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.6958,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.0
+        },
+        "en|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.6527,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.2
+        },
+        "en|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.15,
+          "soft": 0.7719,
+          "constraints_ok": 0.15,
+          "guard_fail": 0.0
+        },
+        "en|tautogram": {
+          "n": 20,
+          "strict": 0.35,
+          "soft": 0.6421,
+          "constraints_ok": 0.7,
+          "guard_fail": 0.35
+        },
+        "en|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.8425,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.1
+        },
+        "en|word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.9042,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.0
+        },
+        "fr|*": {
+          "n": 200,
+          "strict": 0.205,
+          "soft": 0.7194,
+          "constraints_ok": 0.25,
+          "guard_fail": 0.125
+        },
+        "fr|acrostic": {
+          "n": 20,
+          "strict": 0.75,
+          "soft": 0.9294,
+          "constraints_ok": 0.75,
+          "guard_fail": 0.0
+        },
+        "fr|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.8115,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram": {
+          "n": 20,
+          "strict": 0.3,
+          "soft": 0.5438,
+          "constraints_ok": 0.3,
+          "guard_fail": 0.05
+        },
+        "fr|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.5,
+          "soft": 0.8449,
+          "constraints_ok": 0.5,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7349,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.5489,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.35
+        },
+        "fr|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.7363,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.1
+        },
+        "fr|tautogram": {
+          "n": 20,
+          "strict": 0.25,
+          "soft": 0.3901,
+          "constraints_ok": 0.7,
+          "guard_fail": 0.6
+        },
+        "fr|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.7765,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.15
+        },
+        "fr|word_count": {
+          "n": 20,
+          "strict": 0.15,
+          "soft": 0.8776,
+          "constraints_ok": 0.15,
+          "guard_fail": 0.0
+        },
+        "1-constraint": {
+          "n": 160,
+          "strict": 0.3375,
+          "soft": 0.6908,
+          "constraints_ok": 0.4375,
+          "guard_fail": 0.125
+        },
+        "2-constraint": {
+          "n": 160,
+          "strict": 0.1375,
+          "soft": 0.8016,
+          "constraints_ok": 0.1375,
+          "guard_fail": 0.0437
+        },
+        "3-constraint": {
+          "n": 80,
+          "strict": 0.025,
+          "soft": 0.6581,
+          "constraints_ok": 0.025,
+          "guard_fail": 0.1375
+        }
+      },
+      "1": {
+        "all": {
+          "n": 400,
+          "strict": 0.2275,
+          "soft": 0.7112,
+          "constraints_ok": 0.265,
+          "guard_fail": 0.125
+        },
+        "en|*": {
+          "n": 200,
+          "strict": 0.225,
+          "soft": 0.721,
+          "constraints_ok": 0.255,
+          "guard_fail": 0.095
+        },
+        "en|acrostic": {
+          "n": 20,
+          "strict": 0.95,
+          "soft": 0.9929,
+          "constraints_ok": 0.95,
+          "guard_fail": 0.0
+        },
+        "en|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.8681,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "en|lipogram": {
+          "n": 20,
+          "strict": 0.2,
+          "soft": 0.4271,
+          "constraints_ok": 0.2,
+          "guard_fail": 0.05
+        },
+        "en|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.25,
+          "soft": 0.7361,
+          "constraints_ok": 0.25,
+          "guard_fail": 0.05
+        },
+        "en|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.6469,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "en|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.444,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.4
+        },
+        "en|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.6162,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.1
+        },
+        "en|tautogram": {
+          "n": 20,
+          "strict": 0.5,
+          "soft": 0.6952,
+          "constraints_ok": 0.8,
+          "guard_fail": 0.3
+        },
+        "en|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.8914,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.05
+        },
+        "en|word_count": {
+          "n": 20,
+          "strict": 0.3,
+          "soft": 0.8924,
+          "constraints_ok": 0.3,
+          "guard_fail": 0.0
+        },
+        "fr|*": {
+          "n": 200,
+          "strict": 0.23,
+          "soft": 0.7013,
+          "constraints_ok": 0.275,
+          "guard_fail": 0.155
+        },
+        "fr|acrostic": {
+          "n": 20,
+          "strict": 0.85,
+          "soft": 0.95,
+          "constraints_ok": 0.85,
+          "guard_fail": 0.0
+        },
+        "fr|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.8249,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram": {
+          "n": 20,
+          "strict": 0.45,
+          "soft": 0.6332,
+          "constraints_ok": 0.45,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.7,
+          "soft": 0.8699,
+          "constraints_ok": 0.7,
+          "guard_fail": 0.05
+        },
+        "fr|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7419,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.05
+        },
+        "fr|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.3629,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.55
+        },
+        "fr|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.6997,
+          "constraints_ok": 0.1,
+          "guard_fail": 0.05
+        },
+        "fr|tautogram": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.3438,
+          "constraints_ok": 0.55,
+          "guard_fail": 0.65
+        },
+        "fr|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7162,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.2
+        },
+        "fr|word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.8702,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.0
+        },
+        "1-constraint": {
+          "n": 160,
+          "strict": 0.425,
+          "soft": 0.7256,
+          "constraints_ok": 0.5188,
+          "guard_fail": 0.125
+        },
+        "2-constraint": {
+          "n": 160,
+          "strict": 0.1437,
+          "soft": 0.7778,
+          "constraints_ok": 0.1437,
+          "guard_fail": 0.0625
+        },
+        "3-constraint": {
+          "n": 80,
+          "strict": 0.0,
+          "soft": 0.5489,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.25
+        }
+      },
+      "2": {
+        "all": {
+          "n": 400,
+          "strict": 0.2,
+          "soft": 0.7218,
+          "constraints_ok": 0.2525,
+          "guard_fail": 0.1075
+        },
+        "en|*": {
+          "n": 200,
+          "strict": 0.21,
+          "soft": 0.7231,
+          "constraints_ok": 0.26,
+          "guard_fail": 0.095
+        },
+        "en|acrostic": {
+          "n": 20,
+          "strict": 0.95,
+          "soft": 0.9833,
+          "constraints_ok": 0.95,
+          "guard_fail": 0.0
+        },
+        "en|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7836,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "en|lipogram": {
+          "n": 20,
+          "strict": 0.2,
+          "soft": 0.3971,
+          "constraints_ok": 0.2,
+          "guard_fail": 0.1
+        },
+        "en|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.3,
+          "soft": 0.7379,
+          "constraints_ok": 0.3,
+          "guard_fail": 0.05
+        },
+        "en|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7415,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "en|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.5757,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.3
+        },
+        "en|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.7008,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.0
+        },
+        "en|tautogram": {
+          "n": 20,
+          "strict": 0.4,
+          "soft": 0.5452,
+          "constraints_ok": 0.85,
+          "guard_fail": 0.45
+        },
+        "en|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.8922,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.05
+        },
+        "en|word_count": {
+          "n": 20,
+          "strict": 0.15,
+          "soft": 0.8732,
+          "constraints_ok": 0.15,
+          "guard_fail": 0.0
+        },
+        "fr|*": {
+          "n": 200,
+          "strict": 0.19,
+          "soft": 0.7205,
+          "constraints_ok": 0.245,
+          "guard_fail": 0.12
+        },
+        "fr|acrostic": {
+          "n": 20,
+          "strict": 0.8,
+          "soft": 0.9222,
+          "constraints_ok": 0.8,
+          "guard_fail": 0.0
+        },
+        "fr|acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.8253,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram": {
+          "n": 20,
+          "strict": 0.35,
+          "soft": 0.6058,
+          "constraints_ok": 0.35,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram+acrostic": {
+          "n": 20,
+          "strict": 0.4,
+          "soft": 0.7675,
+          "constraints_ok": 0.4,
+          "guard_fail": 0.05
+        },
+        "fr|lipogram+acrostic+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.7409,
+          "constraints_ok": 0.0,
+          "guard_fail": 0.0
+        },
+        "fr|lipogram+tautogram+word_count": {
+          "n": 20,
+          "strict": 0.0,
+          "soft": 0.5656,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.3
+        },
+        "fr|lipogram+word_count": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.741,
+          "constraints_ok": 0.1,
+          "guard_fail": 0.05
+        },
+        "fr|tautogram": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.3863,
+          "constraints_ok": 0.6,
+          "guard_fail": 0.6
+        },
+        "fr|tautogram+word_count": {
+          "n": 20,
+          "strict": 0.05,
+          "soft": 0.7405,
+          "constraints_ok": 0.05,
+          "guard_fail": 0.2
+        },
+        "fr|word_count": {
+          "n": 20,
+          "strict": 0.1,
+          "soft": 0.9101,
+          "constraints_ok": 0.1,
+          "guard_fail": 0.0
+        },
+        "1-constraint": {
+          "n": 160,
+          "strict": 0.3812,
+          "soft": 0.7029,
+          "constraints_ok": 0.5,
+          "guard_fail": 0.1437
+        },
+        "2-constraint": {
+          "n": 160,
+          "strict": 0.1187,
+          "soft": 0.7736,
+          "constraints_ok": 0.1187,
+          "guard_fail": 0.05
+        },
+        "3-constraint": {
+          "n": 80,
+          "strict": 0.0,
+          "soft": 0.6559,
+          "constraints_ok": 0.025,
+          "guard_fail": 0.15
+        }
+      }
+    }
+  },
+  "robustness_strict_percent": {
+    "canonical": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 40.0,
+        "strict_std": 0.88,
+        "guard_fail": 14.17
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 15.83,
+        "strict_std": 0.78,
+        "guard_fail": 5.21
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.83,
+        "strict_std": 1.18,
+        "guard_fail": 17.92
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 22.5,
+        "strict_std": 0.0,
+        "guard_fail": 11.33
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 24.83,
+        "strict_std": 1.55,
+        "guard_fail": 7.83
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 20.17,
+        "strict_std": 1.55,
+        "guard_fail": 14.83
+      }
+    },
+    "reworded": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 37.5,
+        "strict_std": 0.51,
+        "guard_fail": 10.0
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 6.46,
+        "strict_std": 1.56,
+        "guard_fail": 4.17
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.42,
+        "strict_std": 0.59,
+        "guard_fail": 12.92
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 17.67,
+        "strict_std": 0.47,
+        "guard_fail": 8.25
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 19.17,
+        "strict_std": 1.65,
+        "guard_fail": 6.17
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 16.17,
+        "strict_std": 0.85,
+        "guard_fail": 10.33
+      }
+    },
+    "user_only": {
+      "1-constraint": {
+        "n": 480,
+        "strict_mean": 40.42,
+        "strict_std": 3.62,
+        "guard_fail": 8.96
+      },
+      "2-constraint": {
+        "n": 480,
+        "strict_mean": 4.79,
+        "strict_std": 0.29,
+        "guard_fail": 8.54
+      },
+      "3-constraint": {
+        "n": 240,
+        "strict_mean": 0.0,
+        "strict_std": 0.0,
+        "guard_fail": 17.92
+      },
+      "all": {
+        "n": 1200,
+        "strict_mean": 18.08,
+        "strict_std": 1.56,
+        "guard_fail": 10.58
+      },
+      "en|*": {
+        "n": 600,
+        "strict_mean": 19.0,
+        "strict_std": 1.22,
+        "guard_fail": 11.5
+      },
+      "fr|*": {
+        "n": 600,
+        "strict_mean": 17.17,
+        "strict_std": 2.49,
+        "guard_fail": 9.67
+      }
+    }
+  }
+}

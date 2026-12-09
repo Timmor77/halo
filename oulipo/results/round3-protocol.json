@@ -1,0 +1,83 @@
+{
+  "fixed_before_any_result": "candidates: the two round-3 runs (with and without hindsight relabeling), last step only; choice on eval seeds 3-7; confirmation of the chosen run against round 2 on seeds 8-12, never used before; adopted if the task-level gain has sign-test p < 0.05, the judge score is no more than 0.05 below round 2's and the general check moves less than two standard errors",
+  "choice_seeds_3_to_7": {
+    "a": "grpo3-no-hindsight",
+    "b": "grpo3",
+    "tasks": 2000,
+    "a_percent": 21.25,
+    "b_percent": 21.95,
+    "b_minus_a_points": 0.7,
+    "b_only": 156,
+    "a_only": 142,
+    "sign_test_p": 0.4515,
+    "ci95_points": [
+      -0.95,
+      2.35
+    ]
+  },
+  "confirmation_seeds_8_to_12": {
+    "a": "grpo2",
+    "b": "grpo3",
+    "tasks": 2000,
+    "a_percent": 18.95,
+    "b_percent": 21.65,
+    "b_minus_a_points": 2.7,
+    "b_only": 173,
+    "a_only": 119,
+    "sign_test_p": 0.0019,
+    "ci95_points": [
+      1.05,
+      4.35
+    ]
+  },
+  "not_chosen_seeds_8_to_12": {
+    "a": "grpo2",
+    "b": "grpo3-no-hindsight",
+    "tasks": 2000,
+    "a_percent": 18.95,
+    "b_percent": 21.7,
+    "b_minus_a_points": 2.75,
+    "b_only": 161,
+    "a_only": 106,
+    "sign_test_p": 0.0009,
+    "ci95_points": [
+      1.15,
+      4.3
+    ]
+  },
+  "grpo3_vs_grpo2_seeds_3_to_7": {
+    "a": "grpo2",
+    "b": "grpo3",
+    "tasks": 2000,
+    "a_percent": 20.0,
+    "b_percent": 21.95,
+    "b_minus_a_points": 1.95,
+    "b_only": 178,
+    "a_only": 139,
+    "sign_test_p": 0.0327,
+    "ci95_points": [
+      0.2,
+      3.7
+    ]
+  },
+  "h100_seeds_0_to_2": {
+    "a": "grpo2",
+    "b": "grpo3",
+    "tasks": 1200,
+    "a_percent": 19.75,
+    "b_percent": 23.42,
+    "b_minus_a_points": 3.67,
+    "b_only": 125,
+    "a_only": 81,
+    "sign_test_p": 0.0026,
+    "ci95_points": [
+      1.33,
+      6.0
+    ]
+  },
+  "judge_seeds_0_to_12": {
+    "n": 5200,
+    "mean": 0.0125,
+    "stderr": 0.0061
+  }
+}
