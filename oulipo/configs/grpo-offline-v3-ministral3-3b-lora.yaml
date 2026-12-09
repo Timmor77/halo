@@ -1,0 +1,64 @@
+# Offline GRPO, third round — Ministral 3 3B, starting from the second round's model (v1 merged + v2 adapter at
+# step 100), new LoRA. Data: `python -m oulipo.build_grpo --by_task` pools 16 samples per train task of that model
+# (8 at temperature 0.7, the eval's, and 8 at 1.0); a group with no pass gets up to two masked samples that pass
+# (`--guides`); every reward is scaled by an LLM judge's writing-quality rating (`--judge`), so a degenerate text
+# that satisfies the constraints earns nothing. Three-constraint sets stay out of training.
+# Derived from examples/grpo/offline/ministral3/offline-grpo-ministral3-8b-gsm8k.yaml; one GPU.
+# Launch: modal run oulipo/modal_train.py::main --method grpo/offline --config <this config> ... (see modal_train.py)
+
+# --- Model ---
+model_name_or_path: /mnt/halo/models/oulipo-grpo-v2-merged
+use_liger_kernel: false               # Liger has no applier for this class
+
+# --- Dataset ---
+dataset:
+- /mnt/halo/data/oulipo/grpo-v3.jsonl
+test_size: 0.02
+
+# --- Offline GRPO ---
+loss_type: dapo
+drop_degenerate_groups: true
+kl_beta: 0.05                         # k3 KL to the second-round model (adapters disabled): keeps the writing close to it
+initial_min_log_prob: -0.5
+
+# --- LoRA (language model projections only) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+seed: 0
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 128      # 8 groups of 16 completions per optimizer step
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 3.0e-05                # LoRA policy gradient takes ~10x the full fine-tuning rate
+weight_decay: 0.0
+lr_scheduler_type: cosine
+warmup_steps: 5
+
+# --- Sequence Lengths ---
+max_prompt_length: 320
+max_completion_length: 512
+
+# --- Output ---
+output_dir: /mnt/halo/checkpoints/oulipo-grpo-v3
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
