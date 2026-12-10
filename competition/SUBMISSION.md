@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: mistralai/Ministral-3-3B-Instruct-2512-BF16
 - Category (optimization tracks): none
 - Reference row (optimization tracks): none
-- Best-use tracks: none
+- Best-use tracks: modal (Best use of Modal)
 - Team lead: @Timmor77
 - Branch of the public fork that holds the final code: oulipo
 
@@ -72,7 +72,7 @@ Training:
 3. Merge the round-1 adapter, then `halo launch grpo/offline oulipo/configs/grpo-offline-v2-ministral3-3b-lora.yaml -n 1`. The run stopped at step 103 of 147 after a cancellation we did not send; the model uses checkpoint-100.
 4. Merge the round-2 checkpoint, then `halo launch grpo/offline oulipo/configs/grpo-offline-v3h-ministral3-3b-lora.yaml -n 1`.
 
-`oulipo/modal_train.py` runs every stage on Modal (`::main`), and the eval too (`::score`). The data code is in `oulipo/`: `tasks.py`, `phrasing.py`, `sample_vllm.py`, `judge.py`, `build_sft.py` and `build_grpo.py`. `robustness.py` and `overlap.py` hold the robustness eval and the train/eval audit.
+`bash oulipo/reproduce.sh` runs the four stages and the merges between them from the published data, then scores the result. `oulipo/modal_train.py` runs every stage on Modal (`::main`), and the eval too (`::score`). The data code is in `oulipo/`: `tasks.py`, `phrasing.py`, `sample_vllm.py`, `judge.py`, `build_sft.py` and `build_grpo.py`. `robustness.py` and `overlap.py` hold the robustness eval and the train/eval audit.
 
 ## What it builds on
 

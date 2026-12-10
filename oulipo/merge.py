@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 
 import torch
+from huggingface_hub import snapshot_download
 from peft import PeftModel
 from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText, AutoTokenizer
 
@@ -41,9 +42,14 @@ def main() -> None:
             sys.stdout.write(f"merged {path} x {scale or 1} (lora_alpha {adapter_config['lora_alpha']})\n")
     model.save_pretrained(args.out, safe_serialization=True)
     AutoTokenizer.from_pretrained(args.base).save_pretrained(args.out)
+    source = (
+        Path(args.base)
+        if Path(args.base).is_dir()
+        else Path(snapshot_download(args.base, allow_patterns=list(EXTRA_FILES)))
+    )
     for name in EXTRA_FILES:
-        if (Path(args.base) / name).exists():
-            shutil.copy(Path(args.base) / name, Path(args.out) / name)
+        if (source / name).exists():
+            shutil.copy(source / name, Path(args.out) / name)
 
 
 if __name__ == "__main__":
