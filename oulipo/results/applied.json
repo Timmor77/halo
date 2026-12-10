@@ -1,0 +1,162 @@
+{
+  "strict_percent": {
+    "ministral-3-3b-instruct-2512": {
+      "all": 22.2,
+      "banned_words": 92.1,
+      "banned_words|en": 91.7,
+      "banned_words|fr": 92.5,
+      "length": 12.5,
+      "length|en": 10.0,
+      "length|fr": 15.0,
+      "lipogram": 0.0,
+      "lipogram|en": 0.0,
+      "lipogram|fr": 0.0,
+      "name_acrostic": 5.0,
+      "name_acrostic|en": 7.5,
+      "name_acrostic|fr": 2.5,
+      "tongue_twister": 1.7,
+      "tongue_twister|en": 1.7,
+      "tongue_twister|fr": 1.7
+    },
+    "merged-grpo-v3h": {
+      "all": 30.5,
+      "banned_words": 82.5,
+      "banned_words|en": 76.7,
+      "banned_words|fr": 88.3,
+      "length": 17.1,
+      "length|en": 20.0,
+      "length|fr": 14.2,
+      "lipogram": 9.2,
+      "lipogram|en": 4.2,
+      "lipogram|fr": 14.2,
+      "name_acrostic": 3.8,
+      "name_acrostic|en": 3.3,
+      "name_acrostic|fr": 4.2,
+      "tongue_twister": 40.0,
+      "tongue_twister|en": 43.3,
+      "tongue_twister|fr": 36.7
+    }
+  },
+  "lenient_percent": {
+    "ministral-3-3b-instruct-2512": {
+      "at_least_30_words": 99.2,
+      "banned_words_avoided": 94.2,
+      "name_spelled": 55.8,
+      "within_1_word": 31.2,
+      "within_2_words": 46.2
+    },
+    "merged-grpo-v3h": {
+      "at_least_30_words": 85.4,
+      "banned_words_avoided": 98.8,
+      "name_spelled": 41.7,
+      "within_1_word": 41.7,
+      "within_2_words": 63.7
+    }
+  },
+  "merged-grpo-v3h_vs_ministral-3-3b-instruct-2512": {
+    "all": {
+      "requests": 400,
+      "points": 8.2,
+      "merged-grpo-v3h_better": 112,
+      "ministral-3-3b-instruct-2512_better": 48,
+      "sign_test_p": 4.5091152205446016e-07
+    },
+    "length": {
+      "requests": 80,
+      "points": 4.6,
+      "merged-grpo-v3h_better": 24,
+      "ministral-3-3b-instruct-2512_better": 13,
+      "sign_test_p": 0.09887174959294498
+    },
+    "name_acrostic": {
+      "requests": 80,
+      "points": -1.2,
+      "merged-grpo-v3h_better": 5,
+      "ministral-3-3b-instruct-2512_better": 9,
+      "sign_test_p": 0.4239501953125
+    },
+    "lipogram": {
+      "requests": 80,
+      "points": 9.2,
+      "merged-grpo-v3h_better": 17,
+      "ministral-3-3b-instruct-2512_better": 0,
+      "sign_test_p": 1.52587890625e-05
+    },
+    "tongue_twister": {
+      "requests": 80,
+      "points": 38.3,
+      "merged-grpo-v3h_better": 59,
+      "ministral-3-3b-instruct-2512_better": 2,
+      "sign_test_p": 1.6410484082740595e-15
+    },
+    "banned_words": {
+      "requests": 80,
+      "points": -9.6,
+      "merged-grpo-v3h_better": 7,
+      "ministral-3-3b-instruct-2512_better": 24,
+      "sign_test_p": 0.003326892852783203
+    },
+    "at_least_30_words": {
+      "requests": 80,
+      "points": -13.8,
+      "merged-grpo-v3h_better": 1,
+      "ministral-3-3b-instruct-2512_better": 25,
+      "sign_test_p": 8.046627044677734e-07
+    },
+    "banned_words_avoided": {
+      "requests": 80,
+      "points": 4.6,
+      "merged-grpo-v3h_better": 9,
+      "ministral-3-3b-instruct-2512_better": 1,
+      "sign_test_p": 0.021484375
+    },
+    "within_1_word": {
+      "requests": 80,
+      "points": 10.4,
+      "merged-grpo-v3h_better": 41,
+      "ministral-3-3b-instruct-2512_better": 19,
+      "sign_test_p": 0.0062176026593266705
+    },
+    "within_2_words": {
+      "requests": 80,
+      "points": 17.5,
+      "merged-grpo-v3h_better": 41,
+      "ministral-3-3b-instruct-2512_better": 14,
+      "sign_test_p": 0.0003552811186314786
+    },
+    "name_spelled": {
+      "requests": 80,
+      "points": -14.2,
+      "merged-grpo-v3h_better": 20,
+      "ministral-3-3b-instruct-2512_better": 35,
+      "sign_test_p": 0.058064146792409066
+    }
+  },
+  "judge_mean": {
+    "base": {
+      "all": 4.25,
+      "banned_words": 4.403,
+      "banned_words|passing": 4.435,
+      "length": 3.85,
+      "length|passing": 4.269,
+      "lipogram": 4.256,
+      "name_acrostic": 4.612,
+      "name_acrostic|passing": 4.503,
+      "tongue_twister": 4.129,
+      "tongue_twister|passing": 4.341
+    },
+    "grpo3": {
+      "all": 4.197,
+      "banned_words": 4.374,
+      "banned_words|passing": 4.428,
+      "length": 3.875,
+      "length|passing": 4.107,
+      "lipogram": 4.149,
+      "lipogram|passing": 4.165,
+      "name_acrostic": 4.645,
+      "name_acrostic|passing": 4.764,
+      "tongue_twister": 3.94,
+      "tongue_twister|passing": 3.942
+    }
+  }
+}

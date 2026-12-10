@@ -111,8 +111,31 @@ class WordCount:
         return Check(count == self.n, max(0.0, 1.0 - abs(count - self.n) / self.n), f"{count}/{self.n} words")
 
 
-Constraint = Lipogram | Acrostic | Tautogram | WordCount
-CONSTRAINT_TYPES: dict[str, type] = {cls.kind: cls for cls in (Lipogram, Acrostic, Tautogram, WordCount)}
+@dataclass(frozen=True)
+class BannedWords:
+    """None of ``banned`` appears, nor any word that starts with one ("parfait" bans "parfaite", "parfaitement")."""
+
+    banned: tuple[str, ...]
+    kind: str = "banned_words"
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "banned", tuple(fold(w) for w in self.banned))
+
+    def describe(self, lang: str) -> str:
+        listed = ", ".join(f"« {w} »" if lang == "fr" else f"'{w}'" for w in self.banned)
+        if lang == "fr":
+            return f"N'utilise aucun de ces mots, ni leurs dérivés : {listed}."
+        return f"Use none of these words, nor words built on them: {listed}."
+
+    def check(self, text: str) -> Check:
+        hits = [part for part in (fold(w) for w in words(text)) if part.startswith(self.banned)]
+        return Check(
+            not hits, 1.0 / (1 + len(hits)), f"{len(hits)} banned" + (f": {', '.join(hits[:3])}" if hits else "")
+        )
+
+
+Constraint = Lipogram | Acrostic | Tautogram | WordCount | BannedWords
+CONSTRAINT_TYPES: dict[str, type] = {cls.kind: cls for cls in (Lipogram, Acrostic, Tautogram, WordCount, BannedWords)}
 
 
 def constraint_from_dict(data: dict) -> Constraint:

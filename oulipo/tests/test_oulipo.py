@@ -2,10 +2,11 @@
 
 import pytest
 
+from oulipo.applied import USES, build_requests
 from oulipo.build_sft import relabel_word_count
-from oulipo.constraints import Acrostic, Lipogram, Tautogram, WordCount, guard_failure
+from oulipo.constraints import Acrostic, BannedWords, Lipogram, Tautogram, WordCount, guard_failure
 from oulipo.score import score_text
-from oulipo.tasks import ACROSTIC_WORDS, TOPICS, _pool, build_prompt, build_tasks
+from oulipo.tasks import ACROSTIC_WORDS, LENGTH_RULE, TOPICS, _pool, build_prompt, build_tasks
 from oulipo.tool_calls import build_items, call_matches, parse_call
 
 FR_NO_E = "Un chat gris dort sur un tapis doux, au fond du salon, durant la nuit sans bruit."
@@ -45,6 +46,21 @@ def test_word_count_joins_elisions_and_compounds():
     assert WordCount(5).check("L'eau est peut-être froide.").ok is False
     assert WordCount(4).check("L'eau est peut-être froide.").ok
     assert WordCount(4).check("Don't stop the well-known song").ok is False
+
+
+def test_banned_words_catch_derived_forms_and_accents():
+    assert not BannedWords(("parfait",)).check("Un café parfaitement dosé.").ok
+    assert not BannedWords(("Révolutionnaire",)).check("Une gourde revolutionnaire.").ok
+    assert BannedWords(("best",)).check("A good bottle that keeps water cold.").ok
+    assert BannedWords(("best", "new")).check("The best and newest bottle.").score == pytest.approx(1 / 3)
+
+
+def test_applied_requests_are_user_only_and_scoreable():
+    rows = build_requests(3)
+    assert len(rows) == 3 * 2 * len(USES) and len({r["id"] for r in rows}) == len(rows)
+    assert all([m["role"] for m in r["messages"]] == ["user"] for r in rows)
+    assert all(score_text(r, "Un texte.")["strict"] is False for r in rows)
+    assert build_requests(3) == rows
 
 
 def test_guards():
@@ -119,7 +135,7 @@ def test_relabel_word_count_only_fixes_the_count():
 def test_length_rule_only_in_prompts_without_count_or_acrostic():
     for task in build_tasks("eval", 60, seed=2):
         kinds = {c["kind"] for c in task["constraints"]}
-        has_rule = "30" in task["messages"][1]["content"].splitlines()[-1]
+        has_rule = LENGTH_RULE[task["lang"]] in task["messages"][1]["content"]  # "exactly 30 words" is no rule
         assert has_rule == (not kinds & {"word_count", "acrostic"})
 
 

@@ -30,6 +30,8 @@ Round 3 was trained twice, with and without the relabeling, under a test fixed b
 
 Eval topics come from their own list, and eval acrostic words are trained on in neither language. The eval also has three-constraint sets never trained on. A second set of wordings, never trained on, measures robustness.
 
+An everyday-use trial (`oulipo/applied.py`) asks 400 requests the way a user would, with no system prompt: exact lengths, name acrostics, classroom lipograms, tongue twisters and banned words. The final model passes 30.5% of them against 22.2% for the base. Tongue twisters go from 1.7% to 40.0%, while acrostics of first names do not improve.
+
 ## Result
 
 Strict pass rate (every constraint and every guard hold), in % of tasks:
