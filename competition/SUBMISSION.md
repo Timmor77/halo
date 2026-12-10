@@ -74,7 +74,7 @@ Training:
 
 ## What it builds on
 
-The base model, the open judge model of round 3 (`Qwen/Qwen3-32B-AWQ`), and the libraries and published methods the writeup lists (hindsight relabeling).
+Besides the base model and the libraries the writeup lists, the `builds_on` field of the manifest names three works. The open judge model of round 3 (`Qwen/Qwen3-32B-AWQ`) scales its reward. The word-count relabeling follows Hindsight Experience Replay (Andrychowicz et al., 2017) and Hindsight Instruction Relabeling (Zhang et al., 2023).
 
 ## Limits
 
