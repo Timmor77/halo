@@ -116,7 +116,7 @@ finetune:
   generated_with: ["vLLM on our own GPUs: mistralai/Ministral-3-3B-Instruct-2512-BF16", "vLLM on our own GPUs: our SFT stage of it (merged LoRA)", "vLLM on our own GPUs: our first GRPO round of it (merged LoRA)", "vLLM on our own GPUs: our second GRPO round of it (merged LoRA)", "vLLM on our own GPUs: Qwen/Qwen3-32B-AWQ (writing-quality ratings that scale the round-3 rewards; it writes no text)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "python -m oulipo.eval --model mistralai/Ministral-3-3B-Instruct-2512-BF16 --n 400 --out /tmp/oulipo-eval/base"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "built by oulipo/tasks.py (eval split, seeds 0 1 2) inside the eval command itself; the same tasks are published as the eval_tasks subset of https://huggingface.co/datasets/Timmor/oulipo-bot-data"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/timmor77/status/2132106504899641581"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -143,7 +143,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
