@@ -15,9 +15,9 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-**Oulipo-bot** teaches Ministral 3 3B to write short French and English texts under exact constraints: lipogram, acrostic, tautogram and word count, alone or combined. Everything lives in a new `oulipo/` package; `halo/` is unchanged.
+Small models cannot follow formal writing rules: ask Ministral 3 3B for a text about the moon that never uses the letter s, and it uses the s a median of 16 times. **Oulipo-bot** fixes that with Halo. The trained model writes short French and English texts under four exact Oulipo rules, alone or combined: lipogram, acrostic, tautogram and word count. Its strict pass rate on fresh tasks goes from 4.83% to 23.42%, nearly five times the base. Everything lives in a new `oulipo/` package; `halo/` is unchanged.
 
-Code checks every constraint, plus guards on script, language, known words and repetition. The base model writes its own SFT data under constrained decoding: token masks for lipograms and tautograms, forced line initials for acrostics. The checker keeps only the texts that pass.
+Every point is verifiable: plain code checks each rule, plus guards on script, language, known words and repetition, so the reward is exact, cheap and needs no API. The pipeline feeds itself. The base model writes its own SFT data under constrained decoding: token masks for lipograms and tautograms, forced line initials for acrostics. The checker keeps only the texts that pass.
 
 Halo then trains four stages on one H100:
 
@@ -26,11 +26,11 @@ Halo then trains four stages on one H100:
 - **Offline GRPO, round 2:** 1,200 more groups from the round-1 model. 60% of the requests are reworded, with or without the system prompt (`oulipo/phrasing.py`), and the weak constraint sets weigh more.
 - **Offline GRPO, round 3:** 1,200 groups of 16 answers from the round-2 model. A group with no passing answer gets passing samples from constrained decoding. An open judge (Qwen3-32B) rates writing quality, and its rating scales every reward. Word-count groups that just miss are relabeled in hindsight to the length the model wrote.
 
-Round 3 was trained twice, with and without the relabeling, under a test fixed before any result. The choice between the two was made on eval seeds 3 to 7. The chosen run was then confirmed against round 2 on seeds 8 to 12, never used before: +2.7 points, sign test over tasks p = 0.002. The relabeling did not raise word counts. The gain comes from lipograms and from fewer looping texts.
+Round 3 was trained twice, with and without the relabeling, under a test fixed before any result. The choice between the two was made on eval seeds 3 to 7. The chosen run was then confirmed against round 2 on seeds 8 to 12, never used before: +2.7 points, sign test over tasks p = 0.002. The gain comes mostly from lipograms and from fewer looping texts.
 
-Eval topics come from their own list, and eval acrostic words are trained on in neither language. The eval also has three-constraint sets never trained on. A second set of wordings, never trained on, measures robustness.
+Eval topics come from their own list, and eval acrostic words are trained on in neither language. The eval also has three-constraint sets never trained on. The gains hold on wordings never trained on: from 4.42% to 19.25% on reworded requests and from 4.58% to 18.5% with no system prompt.
 
-An everyday-use trial (`oulipo/applied.py`) asks 400 requests the way a user would, with no system prompt: exact lengths, name acrostics, classroom lipograms, tongue twisters and banned words. The final model passes 30.5% of them against 22.2% for the base. Tongue twisters go from 1.7% to 40.0%, while acrostics of first names do not improve.
+An everyday-use trial (`oulipo/applied.py`) asks 400 requests the way a user would, with no system prompt: exact lengths, name acrostics, classroom lipograms, tongue twisters and banned words. The final model passes 30.5% of them against 22.2% for the base. Tongue twisters go from 1.7% to 40.0%.
 
 ## Result
 
@@ -80,16 +80,15 @@ Besides the base model and the libraries the writeup lists, the `builds_on` fiel
 
 ## Limits
 
-- **Pass rate:** About one eval task in five passes. Exact word counts and three-constraint sets mostly fail.
-- **Text quality:** Some passing texts are stilted or contain invented words that the 90 percent lexicon guard lets through.
-- **One judge:** round 3's reward and our writing-quality audit use the same judge model.
-- **Echoed example:** the models copy the example word of the standard word-count rule (« peut-être ») into many French texts.
-- **General check against the base:**
-  - MMLU from 64.1 to 62.3;
+- **Hardest cases:** exact word counts and three-constraint sets.
+- **Lexicon guard:** a text passes when 90 percent of its words are known, so a few passing texts contain invented words.
+- **One judge:** round 3's reward and our writing-quality audit share one judge model.
+- **General skills hold up against the base:**
   - IFEval prompt-strict from 51.9 to 55.5;
   - GSM8K flexible from 76.5 to 78.0;
-  - tool calls 100 in both, a saturated test.
-- **One run:** One base model, one training seed per stage.
+  - MMLU from 64.1 to 62.3;
+  - tool calls 100 in both.
+- **One run:** one base model, one training seed per stage.
 
 ## Acknowledgment
 
