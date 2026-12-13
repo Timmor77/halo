@@ -85,9 +85,9 @@ Besides the base model and the libraries the writeup lists, the `builds_on` fiel
 - **One judge:** round 3's reward and our writing-quality audit use the same judge model.
 - **Echoed example:** the models copy the example word of the standard word-count rule (« peut-être ») into many French texts.
 - **General check against the base:**
-  - MMLU from 64.1 to 62.6;
-  - IFEval prompt-strict from 51.9 to 54.9;
-  - GSM8K flexible from 76.5 to 79.5;
+  - MMLU from 64.1 to 62.3;
+  - IFEval prompt-strict from 51.9 to 55.5;
+  - GSM8K flexible from 76.5 to 78.0;
   - tool calls 100 in both, a saturated test.
 - **One run:** One base model, one training seed per stage.
 
