@@ -51,6 +51,7 @@ Conditions:
 - Temperature 0.7, top-p 0.95, at most 400 new tokens, batch 32.
 - Standard deviation over the seeds: 0.51 for the base, 0.24 for the trained model.
 - `python -m oulipo.eval`, transformers backend, on one H100 in the public Halo image (`halo:hopper-1.3.0`).
+- A rerun of the same command from the public Hub checkpoint gave 22.17 ± 0.51 (seeds 21.5, 22.25 and 22.75): GPU sampling is not bit-identical between runs.
 
 ## How to reproduce
 
